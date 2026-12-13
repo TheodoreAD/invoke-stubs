@@ -34,7 +34,7 @@ Homepage = "https://github.com/TheodoreAD/invoke-stubs"
 # rather than whatever `main` holds. Bumping is this edit plus `inv deps.lock --package repo-tasks`;
 # the re-lock alone stays on the tag named here.
 dev = [
-  "repo-tasks @ git+https://github.com/TheodoreAD/repo-tasks@v0.8.0",
+  "repo-tasks @ git+https://github.com/TheodoreAD/repo-tasks@v0.9.1",
   "basedpyright>=1.39.10",
   "pytest",
   "pytest-cov",
@@ -48,6 +48,7 @@ dev = [
   "act-bin",
   "pytest-socket",
   "pytest-timeout",
+  "pyrefly>=1.5.3,<1.6",
 ]
 
 [build-system]
