@@ -102,6 +102,11 @@ mock.sudo.assert_not_called()
 print(mock.run.call_args_list, mock.run.call_args, mock.run.call_count)
 mock.run.reset_mock()
 assert_type(mock.run("basedpyright", hide=True), Result)
+# Reading the command back, every shape a consumer's tests use. typeshed types these `Any`.
+assert_type(mock.run.call_args_list[-1][0][0], str)
+assert_type(mock.run.call_args.args, tuple[str, ...])
+assert_type([call.args[0] for call in mock.run.call_args_list], list[str])
+print(mock.run.call_args_list == [(("basedpyright",), {"hide": True})], mock.run.call_args.kwargs["hide"] is True)
 
 print(merged, loader, core_args, results, unparsed, responder, failing, chunk, body, error, c)
 '''

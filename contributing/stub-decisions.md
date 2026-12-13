@@ -114,6 +114,15 @@ every assertion method is known. Three shapes were tried:
 - **A property with a setter** keeps the type under basedpyright, pyrefly and mypy, and the setter
   keeps `c.run = Mock(...)` legal. This is what shipped.
 
+`call_args` and `call_args_list` are typed as well, as tuples of
+`(tuple[str, ...], dict[str, object])` with `.args` and `.kwargs`. typeshed's records are `Any`
+throughout, so the first version of this change swapped 64 attribute errors for 32 `reportAny`
+errors wherever a test read the command back. Measured on repo-tasks' unit tier under basedpyright
+before and after.
+
+Upgrading to this turns every `# pyright: ignore` written for the old shape into an
+`reportUnnecessaryTypeIgnoreComment`: delete them. repo-tasks had 64.
+
 The one inaccuracy: a method given no results stays a plain method at runtime, so asserting on it
 raises `AttributeError` there while type-checking clean. Calling it raises `NotImplementedError`
 anyway.

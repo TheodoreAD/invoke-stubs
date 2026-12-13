@@ -31,8 +31,20 @@ class Context(DataProxy):
 # `c.run.assert_called_once_with(...)`, which is the reason a test builds a MockContext at all.
 # Exists for type checkers only. The one inaccuracy: a method given no results stays a plain method
 # at runtime, and calling it raises NotImplementedError anyway.
+#
+# The call records are typed too, because typeshed's are `Any` all the way down: `call_args_list[0][0][0]`
+# is how a test reads back the command, and it has to be a `str` under a checker that reports `Any`.
+@type_check_only
+class _Invocation(tuple[tuple[str, ...], dict[str, object]]):
+    @property
+    def args(self) -> tuple[str, ...]: ...
+    @property
+    def kwargs(self) -> dict[str, object]: ...
+
 @type_check_only
 class _MockedMethod(Mock):
+    call_args: _Invocation  # pyright: ignore[reportIncompatibleVariableOverride]
+    call_args_list: list[_Invocation]  # pyright: ignore[reportIncompatibleVariableOverride]
     def __call__(self, *args: Any, **kwargs: Any) -> Result: ...
 
 class MockContext(Context):
