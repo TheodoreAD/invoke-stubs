@@ -94,6 +94,15 @@ assert_type(ns.tasks["type-check"], Task[Any])
 assert_type(ns.collections.sub, Collection)
 assert_type(program.args["help"], Argument)
 
+# `MockContext.run` is a Mock at runtime, and asserting on it is why a test builds one. Declared as
+# a method it cost one consumer 65 suppressions under a checker that types the fixture.
+mock.run.assert_called_once_with("basedpyright")
+mock.run.assert_any_call("basedpyright")
+mock.sudo.assert_not_called()
+print(mock.run.call_args_list, mock.run.call_args, mock.run.call_count)
+mock.run.reset_mock()
+assert_type(mock.run("basedpyright", hide=True), Result)
+
 print(merged, loader, core_args, results, unparsed, responder, failing, chunk, body, error, c)
 '''
 

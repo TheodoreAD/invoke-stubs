@@ -45,9 +45,9 @@ def _build(path: Path, repo_root: Path, *, with_invoke: bool) -> Path:
     if not (path / "bin" / "python").exists():
         created = _run("uv", "venv", "--python", PYTHON, str(path))
         assert created.returncode == 0, created.stderr
-    # mypy alongside basedpyright: the README claims both, and a claim nothing runs is a claim that
-    # rots. Same two environments, so it costs one install rather than a third venv.
-    packages = ["basedpyright", "mypy", str(repo_root)] + (["invoke"] if with_invoke else [])
+    # mypy and pyrefly alongside basedpyright: a claim about a checker that nothing runs is a claim
+    # that rots. Same two environments, so it costs one install rather than a third venv.
+    packages = ["basedpyright", "mypy", "pyrefly", str(repo_root)] + (["invoke"] if with_invoke else [])
     python = str(path / "bin" / "python")
     installed = _run("uv", "pip", "install", "--python", python, "--reinstall-package", "invoke-stubs", *packages)
     assert installed.returncode == 0, installed.stderr

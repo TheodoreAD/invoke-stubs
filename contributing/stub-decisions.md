@@ -97,6 +97,27 @@ stores a `Task`, `add_collection` only ever a `Collection`, and `ParserContext.a
 only ever an `Argument`. Read from the source, because the annotations are the thing under
 suspicion.
 
+## Why are `MockContext.run` and `.sudo` properties returning a `Mock` subclass?
+
+invoke's source defines them as methods, and `MockContext.__init__` then replaces each one it was
+given results for with `Mock(wraps=...)`. The methods are what the source says and the `Mock` is
+what a test holds, and a test builds a `MockContext` to call `c.run.assert_called_once_with(...)`.
+basedpyright left an unannotated fixture parameter Unknown, so nobody saw it; pyrefly types the
+fixture from its return value, and one consumer's tests needed 65 suppressions (2026-12-13).
+
+`_MockedMethod(Mock)` adds only a typed `__call__` returning `Result`, so a call keeps its type and
+every assertion method is known. Three shapes were tried:
+
+- **`run: _MockedMethod`** reads back as `Any` under basedpyright. `Mock` derives from `Any` in
+  typeshed, so a class attribute of that type is treated as a possible descriptor.
+- **The same with no override ignore** is no different: the override is not what loses the type.
+- **A property with a setter** keeps the type under basedpyright, pyrefly and mypy, and the setter
+  keeps `c.run = Mock(...)` legal. This is what shipped.
+
+The one inaccuracy: a method given no results stays a plain method at runtime, so asserting on it
+raises `AttributeError` there while type-checking clean. Calling it raises `NotImplementedError`
+anyway.
+
 ## How do I prove a stub change actually fixed something?
 
 Not by calling the thing. **`Any` satisfies every call and every annotated assignment**, so a probe

@@ -55,13 +55,15 @@ invoke assigns to `self`, and that mypy `--strict` agrees with basedpyright in b
   by calling it. Every case at the bottom of that probe was a real defect once. Use `assert_type`
   where the defect would be an `Any` — a plain call proves nothing, since `Any` satisfies every
   call.
-- **Four declarations deliberately depart from what invoke's source says**, each commented in place
+- **Five declarations deliberately depart from what invoke's source says**, each commented in place
   so a regeneration does not quietly revert it: `DataProxy.__setitem__` takes `Any` rather than
   `str`; `Promise.__exit__` accepts `BaseException | None` so it satisfies `AbstractContextManager`;
   `PathLike` is parameterized to `PathLike[str]` in `config.pyi` and `context.pyi`; and `Lexicon` is
   generic in its value type, where invoke's subclasses a bare `dict`. The rule is still to mirror
   upstream — these exist because a stub that rejects valid code, or hands the consumer `Any`, is
-  worse than one that diverges. The `Lexicon` one deleted 14 casts from the one real consumer.
+  worse than one that diverges. The `Lexicon` one deleted 14 casts from the one real consumer. The
+  fifth, `MockContext.run`/`.sudo` as properties returning a `Mock` subclass, removes a suppression
+  at every mock assertion in a consumer's tests.
 - **`invoke-stubs` never goes in this repo's own dev group.** The canonical manifest lists this
   package because every _other_ consumer needs it; this repo is it, and taking the published build
   as a dev dependency would shadow the working tree under test with whatever `main` last released.
